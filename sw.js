@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'grp-brigade-v29';
+﻿const CACHE_NAME = 'grp-brigade-v30';
 const urlsToCache = [
   '/grp-app/',
   '/grp-app/index.html',
