@@ -107,11 +107,29 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:
 .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
 .tab{padding:10px 18px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.5px;text-transform:uppercase;font-family:var(--font-m)}
 .tab:hover{color:var(--text)}.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-.matrix-wrap{overflow-x:auto}
-.matrix-table{border-collapse:collapse;font-size:11px}
-.matrix-table th,.matrix-table td{border:1px solid var(--border);padding:5px 8px;white-space:nowrap}
+.matrix-wrap{overflow:auto;max-height:72vh}
+.matrix-table{border-collapse:separate;border-spacing:0;font-size:11px;border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.matrix-table th,.matrix-table td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px 8px;white-space:nowrap}
 .matrix-table th{background:var(--bg4);color:var(--text2);font-family:var(--font-m);font-size:9px;text-transform:uppercase;font-weight:600}
-.matrix-table .name-col{background:var(--bg4);color:var(--text);font-weight:600;min-width:160px;position:sticky;left:0;z-index:1;border-right:2px solid var(--border)}
+.matrix-table thead{position:sticky;top:0;z-index:2}
+.matrix-table .name-col{background:var(--bg4);color:var(--text);font-weight:600;min-width:170px;position:sticky;left:0;z-index:1;border-right:2px solid var(--border2)}
+.matrix-table thead th.name-col{z-index:4;left:0}
+.matrix-table th.mgrp-head{font-size:10px;font-weight:700;text-align:center;padding:6px 8px;letter-spacing:.3px;text-transform:none;white-space:nowrap;font-family:var(--font-b)}
+.matrix-table th.mcol-head{white-space:normal;line-height:1.15;min-width:68px;max-width:92px;vertical-align:bottom;text-align:center;padding:6px 5px;font-size:10px;text-transform:none;font-weight:600;font-family:var(--font-b)}
+.mcol-per{display:block;font-size:8.5px;font-weight:500;opacity:.78;margin-top:2px;font-family:var(--font-m)}
+.mgrp-med{background:#fcd34d !important;color:#78350f !important}.mcol-med{background:#fef3c7 !important;color:#78350f !important}
+.mgrp-nws{background:#fef08a !important;color:#713f12 !important}.mcol-nws{background:#fefce8 !important;color:#713f12 !important}
+.mgrp-ept{background:#ddd6fe !important;color:#5b21b6 !important}.mcol-ept{background:#f5f3ff !important;color:#5b21b6 !important}
+.mgrp-profi{background:#bbf7d0 !important;color:#14532d !important}.mcol-profi{background:#f0fdf4 !important;color:#14532d !important}
+.mgrp-dp{background:#fed7aa !important;color:#9a3412 !important}.mcol-dp{background:#fff7ed !important;color:#9a3412 !important}
+.mgrp-end{border-right:2px solid #94a3b8 !important}
+.tgrp-badge{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:middle;white-space:nowrap;line-height:1.4}
+.tgrp-med{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.tgrp-nws{background:#fef9c3;color:#854d0e;border:1px solid #eab308}
+.tgrp-ept{background:#ede9fe;color:#5b21b6;border:1px solid #a78bfa}
+.tgrp-profi{background:#dcfce7;color:#166534;border:1px solid #22c55e}
+.tgrp-dp{background:#ffedd5;color:#9a3412;border:1px solid #fb923c}
+.matrix-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
 .cell-ok{background:rgba(22,163,74,.10);color:var(--green);text-align:center;cursor:pointer}
 .cell-exp{background:rgba(220,38,38,.09);color:var(--red);text-align:center;cursor:pointer}
 .cell-soon{background:rgba(27,55,158,.10);color:var(--accent);text-align:center;cursor:pointer}
@@ -556,6 +574,14 @@ body{color-scheme:light}
         <select class="form-select" style="width:auto" id="train-fs" onchange="renderTrainList()">
           <option value="">Все статусы</option><option value="ok">Действующие</option><option value="soon">Скоро истекает</option><option value="exp">Истекло</option>
         </select>
+        <select class="form-select" style="width:auto" id="train-fg" onchange="renderTrainList()">
+          <option value="">Все категории</option>
+          <option value="med">Медицинский центр</option>
+          <option value="nws">Проверка знаний (Ньютех)</option>
+          <option value="ept">ЕПТ</option>
+          <option value="profi">Учебный центр ПРОФИ</option>
+          <option value="dp">Деловой партнёр / Прочее</option>
+        </select>
         <button class="btn btn-secondary btn-sm" style="margin-left:auto" onclick="ensureBaseTrainings()" title="Добавить недостающие базовые обучения всем сотрудникам (без дат)">➕ Базовые обучения всем</button>
       </div>
       <div class="section"><div class="section-body">
@@ -563,7 +589,17 @@ body{color-scheme:light}
       </div></div>
     </div>
     <div id="train-tab-matrix" style="display:none">
-      <div class="section"><div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div class="section-title">Матрица обученности флота</div></div>
+      <div class="section"><div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div class="section-title">Матрица обученности флота</div>
+          <div class="matrix-legend">
+            <span class="tgrp-badge tgrp-med">Медцентр</span>
+            <span class="tgrp-badge tgrp-nws">Проверка знаний (Ньютех)</span>
+            <span class="tgrp-badge tgrp-ept">ЕПТ</span>
+            <span class="tgrp-badge tgrp-profi">УЦ ПРОФИ</span>
+            <span class="tgrp-badge tgrp-dp">Деловой партнёр</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;margin-left:auto"><input type="checkbox" id="matrix-show-all" onchange="renderMatrix()"> Показать все 31 колонки (с пустыми)</label>
+        </div>
         <div class="section-body matrix-wrap"><table class="matrix-table" id="matrix-table"></table></div>
       </div>
     </div>
@@ -572,12 +608,14 @@ body{color-scheme:light}
         <div class="section-header"><div class="section-title">Добавить / обновить обучение</div></div>
         <div class="section-body">
           <div class="form-row"><div class="form-group"><label class="form-label">Сотрудник</label><select class="form-select" id="ta-person"></select></div></div>
+          <div class="form-row"><div class="form-group"><label class="form-label">Выбор из матрицы (категория и вид)</label><select class="form-select" id="ta-preset" onchange="onTrainPresetChange()"></select></div></div>
+          <input type="hidden" id="ta-col-idx" value="-1">
           <div class="form-row cols-2">
-            <div class="form-group"><label class="form-label">Вид обучения</label><input type="text" class="form-input" id="ta-type" placeholder="Название"></div>
+            <div class="form-group"><label class="form-label">Вид обучения</label><input type="text" class="form-input" id="ta-type" placeholder="Название" oninput="document.getElementById('ta-col-idx').value='-1';document.getElementById('ta-preset').value=''"></div>
             <div class="form-group"><label class="form-label">Дата прохождения</label><input type="date" class="form-input" id="ta-date"></div>
           </div>
           <div class="form-row"><div class="form-group"><label class="form-label">Срок действия</label>
-            <select class="form-select" id="ta-years"><option value="1">1 год</option><option value="2">2 года</option><option value="3" selected>3 года</option><option value="5">5 лет</option></select>
+            <select class="form-select" id="ta-years"><option value="1">1 год</option><option value="2">2 года</option><option value="3" selected>3 года</option><option value="5">5 лет</option><option value="99">Бессрочно</option></select>
           </div></div>
           <button class="btn btn-primary" onclick="addTraining()">Сохранить</button>
         </div>
@@ -710,6 +748,7 @@ body{color-scheme:light}
     <div class="modal-title">Редактировать обучение</div>
     <input type="hidden" id="et-idx">
     <div class="form-group" style="margin-bottom:12px"><label class="form-label">Сотрудник</label><input type="text" class="form-input" id="et-person" readonly></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Категория</label><div id="et-group" style="padding:4px 0;font-size:12px"></div></div>
     <div class="form-group" style="margin-bottom:12px"><label class="form-label">Вид обучения</label><input type="text" class="form-input" id="et-type" readonly></div>
     <div class="form-group"><label class="form-label">Новая дата прохождения</label><input type="date" class="form-input" id="et-date"></div>
     <div class="modal-footer">
@@ -2061,8 +2100,7 @@ function saveEmployee(){
   APP.employees.push(newEmp);
   
   // Create training template for new employee
-  const TRAIN_TYPES = [{"type": "Медицинский осмотр", "years": 1}, {"type": "Психиатрическое освидетельствование", "years": 5}, {"type": "Противопожарный инструктаж", "years": 1}, {"type": "Основная профессия", "years": 1}, {"type": "ПСЖ", "years": 1}, {"type": "20 часовая программа", "years": 1}, {"type": "Охрана труда", "years": 1}, {"type": "Электробезопасность", "years": 1}, {"type": "ПДД", "years": 1}, {"type": "Сосуды под давлением", "years": 2}, {"type": "Высота", "years": 3}, {"type": "ПромБ", "years": 5}, {"type": "Оказание первой доврачебной помощи", "years": 3}, {"type": "ГНВП", "years": 2}, {"type": "Охрана труда программа А", "years": 3}, {"type": "СИЗ", "years": 1}, {"type": "Обращение с отходами", "years": 5}, {"type": "Обращение с кислотой", "years": 5}, {"type": "ГВС", "years": 5}];
-  TRAIN_TYPES.forEach(t=>{
+  (typeof BASE_TRAININGS!=='undefined'?BASE_TRAININGS:[]).forEach(t=>{
     APP.training.push({person:n, type:t.type, date:'', years:t.years});
   });
   
@@ -2778,7 +2816,7 @@ function trainTab(t){
   document.getElementById('train-tab-add').style.display=t==='add'?'':'none';
   if(t==='list')renderTrainList();
   if(t==='matrix')renderMatrix();
-  if(t==='add'){document.getElementById('ta-date').value=new Date().toISOString().split('T')[0]}
+  if(t==='add'){fillTrainPresets();document.getElementById('ta-date').value=new Date().toISOString().split('T')[0]}
 }
 function renderTraining(){
   const fp=document.getElementById('train-fp');
@@ -2789,7 +2827,9 @@ function renderTraining(){
   }
   const ta=document.getElementById('ta-person');
   if(ta) ta.innerHTML=APP.employees.map(e=>`<option value="${e.name}">${e.name}</option>`).join('');
+  fillTrainPresets();
   renderTrainList();
+  if(trainTabCur==='matrix')renderMatrix();
 }
 
 
@@ -2865,45 +2905,150 @@ function trainStatus(t){
 function renderTrainList(){
   const fpEl=document.getElementById('train-fp');
   const fsEl=document.getElementById('train-fs');
+  const fgEl=document.getElementById('train-fg');
   const fp=fpEl?fpEl.value:'';
   const fs=fsEl?fsEl.value:'';
+  const fg=fgEl?fgEl.value:'';
   // Only show active employees
   const activeNames = new Set(APP.employees.map(e=>e.name));
   let list=APP.training.filter(t=>activeNames.has(t.person));
   if(fp)list=list.filter(t=>t.person===fp);
   if(fs)list=list.filter(t=>trainStatus(t).status===fs);
-  list=list.slice(0,fp ? 500 : 150);
+  if(fg)list=list.filter(t=>getTrainMeta(t).group===fg);
+  list=list.slice(0,(fp||fs||fg) ? 500 : 150);
   document.getElementById('train-list-body').innerHTML=list.map(t=>{
     const st=trainStatus(t);const ri=APP.training.indexOf(t);
+    const meta=getTrainMeta(t);
     const cls=st.status==='exp'?'badge-red':st.status==='soon'?'badge-yellow':st.status==='ok'?'badge-green':'badge-gray';
     const tDelBtn = APP.role==='master' ? `<button class="btn-icon btn-sm" style="color:var(--red)" onclick="delTraining(${ri})" title="Удалить">✕</button>` : '';
-    const daysStr = st.days!=null ? (st.days<0 ? Math.abs(st.days)+'д назад' : st.days+'д') : '—';
-    return`<tr><td>${t.person}</td><td>${t.type}</td><td class="mono" style="font-size:12px">${fmt(t.date)}</td><td><span class="badge ${cls}">${st.label}</span></td><td class="mono" style="color:${st.status==='exp'?'var(--red)':st.status==='soon'?'var(--accent)':'var(--text3)'}">${daysStr}</td><td style="display:flex;gap:4px"><button class="btn-icon btn-sm" onclick="openTrainEdit(${ri})" title="Редактировать">✎</button>${tDelBtn}</td></tr>`;
+    const daysStr = (st.days!=null && st.days!==9999) ? (st.days<0 ? Math.abs(st.days)+'д назад' : st.days+'д') : (st.label==='Бессрочно'?'Бессрочно':'—');
+    const perStr = meta.period ? ` <span style="font-size:11px;color:var(--text3)">(${meta.period})</span>` : '';
+    return`<tr><td>${t.person}</td><td>${trainGroupBadgeHtml(t)}<span>${meta.displayName}</span>${perStr}</td><td class="mono" style="font-size:12px">${fmt(t.date)}</td><td><span class="badge ${cls}">${st.label}</span></td><td class="mono" style="color:${st.status==='exp'?'var(--red)':st.status==='soon'?'var(--accent)':'var(--text3)'}">${daysStr}</td><td style="display:flex;gap:4px"><button class="btn-icon btn-sm" onclick="openTrainEdit(${ri})" title="Редактировать">✎</button>${tDelBtn}</td></tr>`;
   }).join('');
 }
 
 function renderMatrix(){
-  const normT=x=>(x||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
-  const types=[];
-  APP.training.forEach(t=>{ if(t.type && !types.some(x=>normT(x)===normT(t.type))) types.push(t.type); });
-  document.getElementById('matrix-table').innerHTML=`
-    <thead><tr><th class="name-col">Сотрудник</th>${types.map(t=>`<th title="${t}">${t.substring(0,7)}</th>`).join('')}</tr></thead>
-    <tbody>${APP.employees.map(emp=>`<tr><td class="name-col">${emp.name}</td>${types.map(type=>{
-      const nt=normT(type);
-      const rec=APP.training.find(t=>t.person===emp.name&&normT(t.type)===nt&&t.date)||APP.training.find(t=>t.person===emp.name&&normT(t.type)===nt);
-      if(!rec) return`<td class="cell-empty">—</td>`;
-      const ri=APP.training.indexOf(rec);
-      if(!rec.date) return`<td class="cell-empty" onclick="openTrainEdit(${ri})" title="Нет даты">—</td>`;
-      const st=trainStatus(rec);
-      const cls=st.status==='exp'?'cell-exp':st.status==='soon'?'cell-soon':st.status==='ok'?'cell-ok':'cell-empty';
-      const txt = (st.days!=null && st.days!==9999) ? (st.days<0 ? st.days+'д' : '+'+st.days+'д') : (st.label||'—');
-      return`<td class="${cls}" onclick="openTrainEdit(${ri})" title="${fmt(rec.date)}">${txt}</td>`;
-    }).join('')}</tr>`).join('')}</tbody>`;
+  const showAllEl = document.getElementById('matrix-show-all');
+  const showAll = showAllEl ? showAllEl.checked : false;
+  const allColsWithIdx = MATRIX_COLS.map((col, colIdx) => ({col, colIdx}));
+  const visCols = showAll ? allColsWithIdx : allColsWithIdx.filter(({col}) =>
+    col.core || APP.employees.some(emp => APP.training.some(t => t.person === emp.name && matchMatrixCol(t, col) && t.date))
+  );
+  if(!visCols.length){
+    document.getElementById('matrix-table').innerHTML = '';
+    return;
+  }
+  const grpSpans = [];
+  const isGrpEnd = [];
+  visCols.forEach(({col}, vi) => {
+    const end = vi === visCols.length - 1 || visCols[vi + 1].col.group !== col.group;
+    isGrpEnd.push(end);
+    if(grpSpans.length && grpSpans[grpSpans.length - 1].group === col.group){
+      grpSpans[grpSpans.length - 1].span++;
+    } else {
+      grpSpans.push({group: col.group, span: 1});
+    }
+  });
+  const esc = s => String(s||'').replace(/"/g,'&quot;');
+  const headRow1 = `<tr><th class="name-col" rowspan="2">Сотрудник</th>${grpSpans.map(gs => {
+    const g = TRAIN_GROUPS[gs.group] || TRAIN_GROUPS.dp;
+    return `<th class="mgrp-head ${g.hdrCls} mgrp-end" colspan="${gs.span}" title="${esc(g.title)}">${g.title}</th>`;
+  }).join('')}</tr>`;
+  const headRow2 = `<tr>${visCols.map(({col}, vi) => {
+    const g = TRAIN_GROUPS[col.group] || TRAIN_GROUPS.dp;
+    const endCls = isGrpEnd[vi] ? ' mgrp-end' : '';
+    const full = (col.listName || col.head.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim());
+    const tip = g.title + ' — ' + full + (col.period ? ' (' + col.period + ')' : '');
+    const lbl = (col.short || full).replace(/\n/g, '<br>');
+    const per = col.period ? `<span class="mcol-per">${col.period}</span>` : '';
+    return `<th class="mcol-head ${g.colCls}${endCls}" title="${esc(tip)}">${lbl}${per}</th>`;
+  }).join('')}</tr>`;
+  const bodyRows = APP.employees.map((emp, empIdx) => `<tr><td class="name-col">${emp.name}</td>${visCols.map(({col, colIdx}, vi) => {
+    const g = TRAIN_GROUPS[col.group] || TRAIN_GROUPS.dp;
+    const endCls = isGrpEnd[vi] ? ' mgrp-end' : '';
+    const full = (col.listName || col.head.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim());
+    const rec = APP.training.find(t => t.person === emp.name && matchMatrixCol(t, col) && t.date)
+             || APP.training.find(t => t.person === emp.name && matchMatrixCol(t, col));
+    if(!rec || !rec.date){
+      const tip = g.title + ' — ' + full + ' · Нет даты (нажмите, чтобы внести)';
+      return `<td class="cell-empty${endCls}" onclick="openMatrixCellEdit(${empIdx},${colIdx})" title="${esc(tip)}">—</td>`;
+    }
+    const st = trainStatus(rec);
+    const cls = st.status==='exp'?'cell-exp':st.status==='soon'?'cell-soon':st.status==='ok'?'cell-ok':'cell-empty';
+    const txt = (st.days!=null && st.days!==9999) ? (st.days<0 ? st.days+'д' : '+'+st.days+'д') : (st.label||'—');
+    const tip = g.title + ' — ' + full + ': от ' + fmt(rec.date);
+    return `<td class="${cls}${endCls}" onclick="openMatrixCellEdit(${empIdx},${colIdx})" title="${esc(tip)}">${txt}</td>`;
+  }).join('')}</tr>`).join('');
+  document.getElementById('matrix-table').innerHTML = `<thead>${headRow1}${headRow2}</thead><tbody>${bodyRows}</tbody>`;
 }
-function openTrainEdit(idx){const t=APP.training[idx];document.getElementById('et-idx').value=idx;document.getElementById('et-person').value=t.person;document.getElementById('et-type').value=t.type;document.getElementById('et-date').value=t.date;openModal('modal-edit-training')}
+function openTrainEdit(idx){
+  const t=APP.training[idx];
+  if(!t) return;
+  window._pendingTrainCreate=null;
+  const meta=getTrainMeta(t);
+  document.getElementById('et-idx').value=idx;
+  document.getElementById('et-person').value=t.person;
+  const grpEl=document.getElementById('et-group');
+  if(grpEl) grpEl.innerHTML=trainGroupBadgeHtml(t)+' <span style="color:var(--text2)">'+meta.groupTitle+'</span>';
+  document.getElementById('et-type').value=meta.displayName+(meta.period?' ('+meta.period+')':'');
+  document.getElementById('et-date').value=t.date||'';
+  openModal('modal-edit-training');
+}
+function openMatrixCellEdit(empIdx, colIdx){
+  const emp=APP.employees[empIdx];
+  const col=MATRIX_COLS[colIdx];
+  if(!emp || !col) return;
+  const rec=APP.training.find(t=>t.person===emp.name&&matchMatrixCol(t,col)&&t.date)
+         || APP.training.find(t=>t.person===emp.name&&matchMatrixCol(t,col));
+  if(rec){
+    openTrainEdit(APP.training.indexOf(rec));
+    return;
+  }
+  window._pendingTrainCreate={person:emp.name, type:col.dbType, years:col.dbYears};
+  const meta=getTrainMeta({type:col.dbType, years:col.dbYears});
+  document.getElementById('et-idx').value=-1;
+  document.getElementById('et-person').value=emp.name;
+  const grpEl=document.getElementById('et-group');
+  if(grpEl) grpEl.innerHTML=trainGroupBadgeHtml({type:col.dbType, years:col.dbYears})+' <span style="color:var(--text2)">'+meta.groupTitle+'</span>';
+  document.getElementById('et-type').value=meta.displayName+(meta.period?' ('+meta.period+')':'');
+  document.getElementById('et-date').value='';
+  openModal('modal-edit-training');
+}
 function saveTrainingEdit(){
   const tidx=parseInt(document.getElementById('et-idx').value);
   const newDate=document.getElementById('et-date').value;
+  if(tidx === -1 && window._pendingTrainCreate){
+    const item=window._pendingTrainCreate;
+    window._pendingTrainCreate=null;
+    closeModal('modal-edit-training');
+    if(!newDate){ showToast('Дата не указана — запись не добавлена','orange'); return; }
+    const existing=APP.training.find(t=>matchTrainRecord(t, item));
+    if(existing){
+      const ei=APP.training.indexOf(existing);
+      existing.date=newDate;
+      if(typeof MASTER_TRAININGS!=='undefined'){
+        MASTER_TRAININGS.forEach(mt=>{ if(matchTrainRecord(mt, existing)) mt.date=newDate; });
+      }
+      if(db && auth && auth.currentUser){
+        db.ref('training/'+ei).set({person:existing.person,type:existing.type,date:newDate,years:existing.years||1})
+          .then(()=>showToast('✓ Сохранено в базе','green'))
+          .catch(e=>{ console.error(e); showToast('✕ НЕ сохранено: '+(e.code||e.message),'red'); });
+      }
+    } else {
+      APP.training.push({person:item.person, type:item.type, date:newDate, years:item.years});
+      if(typeof MASTER_TRAININGS!=='undefined'){
+        MASTER_TRAININGS.push({person:item.person, type:item.type, date:newDate, years:item.years});
+      }
+      saveToFirebase('training', APP.training);
+    }
+    try{ renderTrainList(); }catch(e){}
+    try{ if(typeof renderMatrix==='function') renderMatrix(); }catch(e){}
+    try{ renderEmployees(); }catch(e){}
+    try{ renderDashboard(); }catch(e){}
+    try{ if(typeof renderMyTraining==='function' && document.getElementById('my-train-body')) renderMyTraining(); }catch(e){}
+    try{ if(typeof renderWorkerHome==='function' && document.getElementById('page-worker-home') && document.getElementById('page-worker-home').classList.contains('active')) renderWorkerHome(); }catch(e){}
+    return;
+  }
   const rec=APP.training[tidx];
   if(!rec){ showToast('Запись не найдена','red'); return; }
   rec.date=newDate;
@@ -2928,14 +3073,17 @@ function saveTrainingEdit(){
 }
 function addTraining(){
   const p=document.getElementById('ta-person').value;
-  const type=document.getElementById('ta-type').value.trim();
+  const colIdx=parseInt((document.getElementById('ta-col-idx')||{}).value||'-1');
+  const col=colIdx>=0?MATRIX_COLS[colIdx]:null;
+  const type=col?col.dbType:document.getElementById('ta-type').value.trim();
   const date=document.getElementById('ta-date').value;
-  const years=parseInt(document.getElementById('ta-years').value);
+  const years=col?col.dbYears:(parseInt(document.getElementById('ta-years').value)||1);
   if(!type||!date)return alert('Заполните все поля');
-  const ex=APP.training.findIndex(t=>t.person===p&&t.type===type);
-  if(ex>=0)APP.training[ex].date=date;else APP.training.push({person:p,type,date,years});
-  alert('Сохранено!');renderTraining();
-
+  const ex=APP.training.findIndex(t=>matchTrainRecord(t,{person:p,type,years}));
+  if(ex>=0){APP.training[ex].date=date;APP.training[ex].years=years;}
+  else APP.training.push({person:p,type,date,years});
+  if(typeof showToast==='function')showToast('✅ Сохранено!','green');else alert('Сохранено!');
+  renderTraining();
   saveToFirebase('training',APP.training);}
 
 // EQUIPMENT
@@ -2945,40 +3093,136 @@ function renderEquipment(){
 function saveEquip(){APP.equipment.push({name:document.getElementById('neq-name').value,gov:document.getElementById('neq-gov').value,gar:document.getElementById('neq-gar').value,A:parseFloat(document.getElementById('neq-A').value)||130,B:parseFloat(document.getElementById('neq-B').value)||23,C:parseFloat(document.getElementById('neq-C').value)||4,status:'Активна'});closeModal('modal-add-equip');renderEquipment();saveToFirebase('equipment',APP.equipment);renderFuel()}
 
 
-// ============ ЭКСПОРТ МАТРИЦЫ ОБУЧЕНИЙ (формат флота) ============
+// ============ ЭКСПОРТ И МАТРИЦА ОБУЧЕНИЙ (формат флота) ============
+const TRAIN_GROUPS = {
+  med:   {key:'med',   short:'Медцентр',        title:'Медицинский центр',                            hdrCls:'mgrp-med',   colCls:'mcol-med',   badgeCls:'tgrp-med'},
+  nws:   {key:'nws',   short:'Проверка знаний', title:'ООО «Ньютех Велл Сервис» · Проверка знаний',  hdrCls:'mgrp-nws',   colCls:'mcol-nws',   badgeCls:'tgrp-nws'},
+  ept:   {key:'ept',   short:'ЕПТ',             title:'ЕПТ (Единый портал тестирования)',             hdrCls:'mgrp-ept',   colCls:'mcol-ept',   badgeCls:'tgrp-ept'},
+  profi: {key:'profi', short:'УЦ ПРОФИ',        title:'Учебный центр АНО УМЦ ДПО «ПРОФИ»',            hdrCls:'mgrp-profi', colCls:'mcol-profi', badgeCls:'tgrp-profi'},
+  dp:    {key:'dp',    short:'Деловой партнёр', title:'Деловой партнёр / Прочее',                     hdrCls:'mgrp-dp',    colCls:'mcol-dp',    badgeCls:'tgrp-dp'},
+};
+
 const MATRIX_COLS = [
-  {head:"Медицинский осмотр", match:"Медицинский осмотр", period:"1 раз в год", years:1},
-  {head:"УМО", match:"УМО", period:"1 раз в год", years:1},
-  {head:"Психиатрическое \nосвидетельствование", match:"Психиатрическое освидетельствование", period:"бессрочно", years:5, indef:true},
-  {head:"Противопожарный инструктаж", match:"Противопожарный инструктаж", period:"1 раз в 6 месяцев", years:0.5},
-  {head:"ПСЖ", match:"ПСЖ", period:"1 раз в год", years:1},
-  {head:"Электробезопасность", match:"Электробезопасность", period:"1 раз в год", years:1},
-  {head:"ПДД", match:"ПДД", period:"1 раз в год", years:1},
-  {head:"Сосуды под давлением", match:"Сосуды под давлением", period:"1 раз в год", years:1},
-  {head:"Высота", match:"Высота", period:"1 раз в год", years:1},
-  {head:"ПромБ", match:"ПромБ", period:"1 раз в 5 лет", years:5},
-  {head:"Оказание первой доврачебной помощи", match:"Оказание первой доврачебной помощи", period:"1 раз в 3 года", years:3},
-  {head:"Сосуды под давлением", match:"Сосуды под давлением", period:"1 раз в 5 лет", years:5, indef:true},
-  {head:"ГНВП", match:"ГНВП", period:"1 раз в 2 года", years:2},
-  {head:"Высота \n1,2 группа", match:"Высота 1,2 группа", period:"1 раз в 3 года", years:3},
-  {head:"Высота \n3 группа", match:"Высота 3 группа", period:"1 раз в 5 лет", years:5, alias:['высота 3 группа итр']},
-  {head:"Охрана труда \nпрограмма А", match:"Охрана труда программа А", period:"1 раз в 3 года", years:3},
-  {head:"Охрана труда \nпрограмма Б", match:"Охрана труда программа Б", period:"1 раз в 3 года", years:3},
-  {head:"Охрана труда \nпрограмма Б Водитель", match:"Охрана труда программа Б Водитель", period:"1 раз в год", years:1},
-  {head:"Охрана труда \nпрограмма В", match:"Охрана труда программа В", period:"1 раз в 3 года", years:3},
-  {head:"СИЗ", match:"СИЗ", period:"1 раз в 3 года", years:3},
-  {head:"Специалист по ППП", match:"Специалист по ППП", period:"бессрочно", years:99},
-  {head:"ПТМ ИТР \n(инструктирующие) повышение квалификации", match:"ПТМ ИТР (инструктирующие)", period:"1 раз в 5 лет", years:5},
-  {head:"Обращение с отходами", match:"Обращение с отходами", period:"1 раз в 5 лет", years:5},
-  {head:"ГВС", match:"ГВС", period:"1 раз в 5 лет", years:5},
-  {head:"Обращение с \nкислотой", match:"Обращение с кислотой", period:"1 раз в 5 лет", years:5},
-  {head:"Высота \n1,2,3 группа для СПД", match:"Высота 1,2,3 группа для СПД", period:"1 раз в 3 года", years:3},
-  {head:"Высота \n3 группа по приказу 782н", match:"Высота 3 группа по приказу 782н", period:"1 раз в 5 лет", years:5},
-  {head:"Защитное вождение", match:"Защитное вождение", period:"1 раз в год", years:1},
-  {head:"КОРЬ", match:"Корь прививка №1", period:"бессрочно", years:99, kind:'vaccine'},
-  {head:"ВОЗ", match:"ВОЗ", period:"пройден", years:99, kind:'passed'},
-  {head:"Пропуск \nГПН-Заполярье", match:"Пропуск ГПН-Заполярье", period:"", years:1}
+  {group:'med',   head:"Медицинский осмотр", short:"Мед-\nосмотр", match:"Медицинский осмотр", period:"1 раз в год", years:1, dbType:"Медицинский осмотр", dbYears:1, core:true},
+  {group:'med',   head:"УМО", short:"УМО", match:"УМО", period:"1 раз в год", years:1, dbType:"УМО", dbYears:1, core:true},
+  {group:'med',   head:"Психиатрическое \nосвидетельствование", short:"Психи-\nатрия", match:"Психиатрическое освидетельствование", period:"бессрочно", years:5, indef:true, dbType:"Психиатрическое  освидетельствование", dbYears:5, core:true},
+  {group:'nws',   head:"Противопожарный инструктаж", short:"Противо-\nпож.", match:"Противопожарный инструктаж", period:"1 раз в 6 месяцев", years:0.5, dbType:"Противопожарный инструктаж", dbYears:1, core:true},
+  {group:'nws',   head:"ПСЖ", short:"ПСЖ", match:"ПСЖ", period:"1 раз в год", years:1, dbType:"ПСЖ", dbYears:1, core:true},
+  {group:'nws',   head:"Электробезопасность", short:"Электро-\nбезоп.", match:"Электробезопасность", period:"1 раз в год", years:1, dbType:"Электробезопасность", dbYears:1, core:true},
+  {group:'nws',   head:"ПДД", short:"ПДД", match:"ПДД", period:"1 раз в год", years:1, dbType:"ПДД", dbYears:1, core:true},
+  {group:'nws',   head:"Сосуды под давлением", short:"Сосуды\n(пров. зн.)", listName:"Сосуды под давлением (Проверка знаний)", match:"Сосуды под давлением", period:"1 раз в год", years:1, dbType:"Сосуды под давлением", dbYears:1, core:true},
+  {group:'nws',   head:"Высота", short:"Высота\n(пров. зн.)", listName:"Высота (Проверка знаний)", match:"Высота", period:"1 раз в год", years:1, dbType:"Высота", dbYears:1, core:true},
+  {group:'ept',   head:"ПромБ", short:"ПромБ", match:"ПромБ", period:"1 раз в 5 лет", years:5, dbType:"ПромБ", dbYears:5, core:false},
+  {group:'profi', head:"Оказание первой доврачебной помощи", short:"Первая\nпомощь", match:"Оказание первой доврачебной помощи", period:"1 раз в 3 года", years:3, dbType:"Оказание первой доврачебной помощи", dbYears:3, core:true},
+  {group:'profi', head:"Сосуды под давлением", short:"Сосуды\n(УЦ ПРОФИ)", listName:"Сосуды под давлением (УЦ ПРОФИ)", match:"Сосуды под давлением", period:"1 раз в 5 лет", years:5, indef:true, dbType:"Сосуды под давлением", dbYears:99, core:true},
+  {group:'profi', head:"ГНВП", short:"ГНВП", match:"ГНВП", period:"1 раз в 2 года", years:2, dbType:"ГНВП", dbYears:2, core:true},
+  {group:'profi', head:"Высота \n1,2 группа", short:"Высота\n1,2 гр.", match:"Высота 1,2 группа", period:"1 раз в 3 года", years:3, dbType:"Высота  1,2 группа", dbYears:3, core:true},
+  {group:'profi', head:"Высота \n3 группа", short:"Высота\n3 гр. ИТР", match:"Высота 3 группа", period:"1 раз в 5 лет", years:5, alias:['высота 3 группа итр'], dbType:"Высота  3 группа ИТР", dbYears:5, core:false},
+  {group:'profi', head:"Охрана труда \nпрограмма А", short:"ОТ\nпрог. А", match:"Охрана труда программа А", period:"1 раз в 3 года", years:3, dbType:"Охрана труда  программа А", dbYears:3, core:false},
+  {group:'profi', head:"Охрана труда \nпрограмма Б", short:"ОТ\nпрог. Б", match:"Охрана труда программа Б", period:"1 раз в 3 года", years:3, dbType:"Охрана труда  программа Б (Безопасные методы и при", dbYears:3, core:true},
+  {group:'profi', head:"Охрана труда \nпрограмма Б Водитель", short:"ОТ Б\nВодитель", match:"Охрана труда программа Б Водитель", period:"1 раз в год", years:1, dbType:"Охрана труда  программа Б Водитель", dbYears:1, core:false},
+  {group:'profi', head:"Охрана труда \nпрограмма В", short:"ОТ\nпрог. В", match:"Охрана труда программа В", period:"1 раз в 3 года", years:3, dbType:"Охрана труда  программа В ( Безопасные методы и пр", dbYears:3, core:true},
+  {group:'profi', head:"СИЗ", short:"СИЗ", match:"СИЗ", period:"1 раз в 3 года", years:3, dbType:"СИЗ", dbYears:3, core:true},
+  {group:'profi', head:"Специалист по ППП", short:"Спец.\nППП", match:"Специалист по ППП", period:"бессрочно", years:99, dbType:"Специалист по ППП", dbYears:99, core:false},
+  {group:'profi', head:"ПТМ ИТР \n(инструктирующие) повышение квалификации", short:"ПТМ\nИТР", match:"ПТМ ИТР (инструктирующие)", period:"1 раз в 5 лет", years:5, dbType:"ПТМ ИТР (инструктирующие)", dbYears:5, core:false},
+  {group:'profi', head:"Обращение с отходами", short:"Отходы", match:"Обращение с отходами", period:"1 раз в 5 лет", years:5, dbType:"Обращение с отходами", dbYears:5, core:false},
+  {group:'profi', head:"ГВС", short:"ГВС", match:"ГВС", period:"1 раз в 5 лет", years:5, dbType:"ГВС", dbYears:5, core:false},
+  {group:'profi', head:"Обращение с \nкислотой", short:"Кислота", match:"Обращение с кислотой", period:"1 раз в 5 лет", years:5, dbType:"Обращение с кислотой", dbYears:5, core:false},
+  {group:'dp',    head:"Высота \n1,2,3 группа для СПД", short:"Высота\nСПД", match:"Высота 1,2,3 группа для СПД", period:"1 раз в 3 года", years:3, dbType:"Высота 1,2,3 группа для СПД", dbYears:3, core:false},
+  {group:'dp',    head:"Высота \n3 группа по приказу 782н", short:"Высота\n782н", match:"Высота 3 группа по приказу 782н", period:"1 раз в 5 лет", years:5, dbType:"Высота 3 группа по приказу 782н", dbYears:5, core:false},
+  {group:'dp',    head:"Защитное вождение", short:"Защит.\nвожд.", match:"Защитное вождение", period:"1 раз в год", years:1, dbType:"Защитное вождение", dbYears:1, core:true},
+  {group:'dp',    head:"КОРЬ", short:"Корь", listName:"Корь (прививка №1)", match:"Корь прививка №1", period:"бессрочно", years:99, kind:'vaccine', dbType:"Корь прививка №1", dbYears:99, core:true},
+  {group:'dp',    head:"ВОЗ", short:"ВОЗ", match:"ВОЗ", period:"пройден", years:99, kind:'passed', dbType:"ВОЗ", dbYears:99, core:false},
+  {group:'dp',    head:"Пропуск \nГПН-Заполярье", short:"Пропуск\nГПН", match:"Пропуск ГПН-Заполярье", period:"", years:1, dbType:"Пропуск  ГПН-Заполярье", dbYears:1, core:true}
 ];
+
+function normTrainStr(x){ return (x||'').toString().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim(); }
+function matchMatrixCol(rec, col){
+  if(!rec || !col) return false;
+  const r = normTrainStr(rec.type), c = normTrainStr(col.match);
+  let ok;
+  if(c === 'охрана труда программа б водитель') ok = r.indexOf('охрана труда программа б') === 0 && r.indexOf('водитель') > 0;
+  else if(c === 'охрана труда программа б') ok = r.indexOf('охрана труда программа б') === 0 && r.indexOf('водитель') < 0;
+  else if(c === 'охрана труда программа в') ok = r.indexOf('охрана труда программа в') === 0;
+  else ok = (r === c) || !!(col.alias && col.alias.indexOf(r) >= 0);
+  if(!ok) return false;
+  if(c === 'сосуды под давлением'){
+    const isUts = (Number(rec.years) >= 99 || Number(rec.years) >= 5);
+    return col.indef ? isUts : !isUts;
+  }
+  return true;
+}
+function getTrainMeta(rec){
+  const col = MATRIX_COLS.find(c => matchMatrixCol(rec, c)) || null;
+  if(col){
+    const g = TRAIN_GROUPS[col.group] || TRAIN_GROUPS.dp;
+    const disp = col.listName || col.head.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    return {
+      col,
+      group: col.group,
+      groupShort: g.short,
+      groupTitle: g.title,
+      badgeCls: g.badgeCls,
+      displayName: disp,
+      period: col.period || ''
+    };
+  }
+  const r = normTrainStr(rec && rec.type);
+  let gKey = 'dp';
+  if(/^(20 часовая|основная профессия|охрана труда$|стропальщик|смежная профессия|водитель)/i.test(r)) gKey = 'nws';
+  else if(/медицин|психиатр|умо/i.test(r)) gKey = 'med';
+  else if(/промб/i.test(r)) gKey = 'ept';
+  else if(/охрана труда|сиз|гнвп|первой|гвс|отход|кислот|птм|ппп|высота\s+[123]/i.test(r)) gKey = 'profi';
+  const g = TRAIN_GROUPS[gKey];
+  const y = rec && rec.years ? Number(rec.years) : 0;
+  const period = y >= 99 ? 'бессрочно' : (y ? (y === 1 ? '1 раз в год' : (y < 5 ? '1 раз в ' + y + ' года' : '1 раз в ' + y + ' лет')) : '');
+  return {
+    col: null,
+    group: gKey,
+    groupShort: g.short,
+    groupTitle: g.title,
+    badgeCls: g.badgeCls,
+    displayName: (rec && rec.type) ? rec.type.replace(/\s+/g, ' ').trim() : '',
+    period
+  };
+}
+function trainGroupBadgeHtml(rec){
+  const meta = getTrainMeta(rec);
+  const esc = s => String(s||'').replace(/"/g,'&quot;');
+  return `<span class="tgrp-badge ${meta.badgeCls}" title="${esc(meta.groupTitle)}">${meta.groupShort}</span>`;
+}
+function fillTrainPresets(){
+  const sel = document.getElementById('ta-preset');
+  if(!sel || sel.options.length > 1) return;
+  const order = ['med','nws','ept','profi','dp'];
+  let html = '<option value="">— Выберите вид обучения из матрицы —</option>';
+  order.forEach(gk => {
+    const g = TRAIN_GROUPS[gk];
+    const items = MATRIX_COLS.map((col, idx) => ({col, idx})).filter(x => x.col.group === gk);
+    if(!items.length) return;
+    html += `<optgroup label="${g.title}">`;
+    items.forEach(({col, idx}) => {
+      const disp = col.listName || col.head.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const per = col.period ? ' · ' + col.period : '';
+      html += `<option value="${idx}">${disp}${per}</option>`;
+    });
+    html += '</optgroup>';
+  });
+  sel.innerHTML = html;
+}
+function onTrainPresetChange(){
+  const sel = document.getElementById('ta-preset');
+  const idx = sel && sel.value !== '' ? parseInt(sel.value) : -1;
+  const hEl = document.getElementById('ta-col-idx');
+  if(hEl) hEl.value = idx;
+  if(idx >= 0 && MATRIX_COLS[idx]){
+    const col = MATRIX_COLS[idx];
+    document.getElementById('ta-type').value = col.dbType;
+    const ySel = document.getElementById('ta-years');
+    const yVal = String(col.match === 'Сосуды под давлением' && col.indef ? 5 : (col.dbYears || col.years || 1));
+    if([...ySel.options].some(o => o.value === yVal)) ySel.value = yVal;
+  }
+}
 
 // ============ ИСПРАВЛЕНИЕ ИМЁН (опечатки в списке/регистрации) ============
 const NAME_FIXES = {
@@ -3045,6 +3289,9 @@ function matchTrainRecord(a, b){
   const na = (a.type||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   const nb = (b.type||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   if(na !== nb) return false;
+  if(na === 'сосуды под давлением'){
+    return (Number(a.years) >= 99 || Number(a.years) >= 5) === (Number(b.years) >= 99 || Number(b.years) >= 5);
+  }
   if((a.years >= 99) !== (b.years >= 99)) return false;
   return true;
 }
@@ -3108,7 +3355,7 @@ function ensureBaseTrainings(){
     return APP.training.some(t=>{
       if(t.person!==person) return false;
       if(norm(t.type)!==ni) return false;
-      if(ni==='сосуды под давлением') return item.years>=99 ? (t.years>=99) : (t.years<99);
+      if(ni==='сосуды под давлением') return (item.years>=99||item.years>=5) === (t.years>=99||t.years>=5);
       return true;
     });
   };
@@ -3140,19 +3387,8 @@ function ensureBaseTrainings(){
 
 async function exportTrainingMatrix(){
   if(typeof ExcelJS==='undefined') return alert('ExcelJS ещё не загрузился — обновите страницу и повторите');
-  const norm = x => (x||'').toString().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   const DAYS = {0.5:153, 1:365, 2:730, 3:1095, 5:1825};
-  const matchRec = (rec,col)=>{
-    const r=norm(rec.type), c=norm(col.match); let ok;
-    if(c==='охрана труда программа б водитель') ok=r.indexOf('охрана труда программа б')===0 && r.indexOf('водитель')>0;
-    else if(c==='охрана труда программа б') ok=r.indexOf('охрана труда программа б')===0 && r.indexOf('водитель')<0;
-    else if(c==='охрана труда программа в') ok=r.indexOf('охрана труда программа в')===0;
-    else ok=(r===c) || !!(col.alias && col.alias.indexOf(r)>=0);
-    if(!ok) return false;
-    if(c==='сосуды под давлением') return col.indef ? (rec.years>=99) : (rec.years<99);
-    if(c==='психиатрическое освидетельствование') return true;
-    return true;
-  };
+  const matchRec = matchMatrixCol;
   const PEACH='FFFCE4D6', GOLD='FFFFC000', GOLD_L='FFFFD966', GREEN_H='FFC6E0B4',
         ORANGE_H='FFF4B183', GREEN_D='FFA9D08E', BLUE_D='FF9DC3E6';
   const thin={style:'thin',color:{argb:'FFBFBFBF'}};
@@ -4102,11 +4338,12 @@ function renderWorkerHome(){
             '<tbody>' +
               myTrain.slice(0,6).map(t=>{
                 const st=trainStatus(t);
+                const meta=getTrainMeta(t);
                 return '<tr>' +
-                  '<td style="font-size:12px">' + t.type + '</td>' +
+                  '<td style="font-size:12px">' + trainGroupBadgeHtml(t) + meta.displayName + '</td>' +
                   '<td class="mono" style="font-size:11px">' + fmt(t.date) + '</td>' +
                   '<td><span class="badge ' + (st.status==='exp'?'badge-red':st.status==='soon'?'badge-yellow':'badge-green') + '">' + st.label + '</span></td>' +
-                  '<td class="mono" style="font-size:11px;color:' + (st.status==='exp'?'var(--red)':st.status==='soon'?'var(--orange)':'var(--text3)') + '">' + (st.days<0?Math.abs(st.days)+'д назад':st.days+'д') + '</td>' +
+                  '<td class="mono" style="font-size:11px;color:' + (st.status==='exp'?'var(--red)':st.status==='soon'?'var(--orange)':'var(--text3)') + '">' + (st.days==null||st.days===9999?'—':(st.days<0?Math.abs(st.days)+'д назад':st.days+'д')) + '</td>' +
                 '</tr>';
               }).join('') +
             '</tbody>' +
@@ -4190,6 +4427,7 @@ function renderMyTraining(){
 
   let html=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">`;
   items.forEach(({t,st,ri})=>{
+    const meta=getTrainMeta(t);
     const isPerm = st.label==='Бессрочно' || (st.days!=null && st.days>=9000);
     const border = st.status==='exp'?'var(--red)':st.status==='soon'?'var(--accent)':st.status==='ok'?'var(--green)':'var(--border2)';
     const stColor = st.status==='exp'?'var(--red)':st.status==='soon'?'var(--accent)':st.status==='ok'?'var(--green)':'var(--text3)';
@@ -4198,7 +4436,9 @@ function renderMyTraining(){
     if(!isPerm && st.days!=null){ daysText = st.days<0 ? (Math.abs(st.days)+' дн назад') : ('осталось '+st.days+' дн'); }
     html+=`<div style="background:var(--bg2);border:1px solid var(--border);border-left:4px solid ${border};border-radius:8px;padding:16px;position:relative">
       <button class="btn-icon btn-sm" onclick="openTrainEdit(${ri})" title="Обновить дату" style="position:absolute;top:10px;right:10px">✎</button>
-      <div style="font-size:14px;font-weight:600;color:var(--text);padding-right:34px;line-height:1.35;margin-bottom:12px">${t.type}</div>
+      <div style="margin-bottom:6px">${trainGroupBadgeHtml(t)}</div>
+      <div style="font-size:14px;font-weight:600;color:var(--text);padding-right:34px;line-height:1.35;margin-bottom:4px">${meta.displayName}</div>
+      ${meta.period?`<div style="font-size:11px;color:var(--text3);margin-bottom:10px">${meta.period}</div>`:'<div style="margin-bottom:10px"></div>'}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
         <div>
           <div style="font-size:10px;color:var(--text3);font-family:var(--font-m);letter-spacing:.5px">ДАТА ПРОХОЖДЕНИЯ</div>
